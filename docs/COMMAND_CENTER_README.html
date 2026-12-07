@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>WiSAC // Command Center Screen Guide &amp; README</title>
+<style>
+  :root {
+    --bg: #040812; --panel: #091326; --border: rgba(0, 240, 255, 0.25);
+    --cyan: #00f0ff; --green: #00ff9d; --amber: #ffb703; --red: #ff3b5c;
+    --text: #dff6ff; --muted: #7da2c2;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 28px 20px 60px;
+    font-family: "SF Mono", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+    background: radial-gradient(circle at 15% 10%, rgba(0, 240, 255, 0.08), transparent 35%), var(--bg);
+    color: var(--text); line-height: 1.6;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  header {
+    border: 1px solid var(--border); background: var(--panel);
+    padding: 20px 24px; margin-bottom: 24px;
+    box-shadow: 0 0 28px rgba(0, 240, 255, 0.08);
+  }
+  h1 { margin: 0 0 6px; font-size: 1.35rem; color: var(--cyan); letter-spacing: 0.1em; }
+  .sub { font-size: 0.82rem; color: var(--muted); }
+  h2 {
+    margin: 28px 0 12px; font-size: 1rem; color: var(--cyan);
+    letter-spacing: 0.1em; text-transform: uppercase;
+    border-bottom: 1px solid var(--border); padding-bottom: 6px;
+  }
+  h3 { margin: 16px 0 6px; font-size: 0.9rem; color: var(--green); }
+  .card {
+    background: var(--panel); border: 1px solid var(--border);
+    padding: 16px 20px; margin-bottom: 14px;
+  }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.82rem; }
+  th, td {
+    text-align: left; padding: 9px 10px;
+    border-bottom: 1px solid rgba(0, 240, 255, 0.12); vertical-align: top;
+  }
+  th { color: var(--cyan); letter-spacing: 0.06em; font-size: 0.76rem; text-transform: uppercase; }
+  code {
+    background: rgba(0, 240, 255, 0.1); color: var(--cyan);
+    padding: 2px 6px; border-radius: 3px; font-size: 0.8rem;
+  }
+  .tag-ok { color: var(--green); font-weight: 700; }
+  .tag-warn { color: var(--amber); font-weight: 700; }
+  .tag-red { color: var(--red); font-weight: 700; }
+  a { color: var(--cyan); }
+  .toc { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; font-size: 0.78rem; }
+  .toc a {
+    border: 1px solid var(--border); padding: 4px 10px; text-decoration: none;
+    background: rgba(0, 240, 255, 0.05);
+  }
+  .toc a:hover { background: rgba(0, 240, 255, 0.16); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>WiSAC // COMMAND CENTER SCREEN GUIDE &amp; README</h1>
+    <div class="sub">Complete visual reference for every section, button, metric, plot, ML recorder, 2D Channel Charting workflow, and open-source license on your local Apple Silicon + ESP32-C6 Wi-Fi ISAC Command Center.</div>
+    <div class="toc">
+      <a href="#topbar">1. Top Command Bar</a>
+      <a href="#floorplan">2. Spatial Floorplan &amp; 2D Charting</a>
+      <a href="#fleet">3. Mesh Fleet Control</a>
+      <a href="#links">4. Active RF Links</a>
+      <a href="#kpis">5. Telemetry KPIs</a>
+      <a href="#panels">6. Radar, CFR Lab &amp; ML Panels</a>
+      <a href="#console">7. ML Recorder &amp; Event Stream</a>
+      <a href="#credits">8. Credits &amp; Licenses</a>
+    </div>
+  </header>
+
+  <h2 id="topbar">1. Top Command Bar (Header HUD)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Label / Element</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>●</code> Pulsing Dot</td><td><span class="tag-ok">Green</span> when live polling is running; <span class="tag-warn">Amber</span> when paused via <code>HOLD</code>.</td></tr>
+        <tr><td><code>MODE</code></td><td><code>LIVE-ESP</code> when reading real Wi-Fi CSI from your ESP32-C6 over USB-C (<code>/dev/cu.usbmodem*</code>), or <code>SIMULATE</code> when running the built-in synthetic Wi-Fi CSI generator.</td></tr>
+        <tr><td><code>PRESET</code></td><td>Active physical-layer DSP preset from <code>wifi_isac/config.py</code> (e.g., <code>ESP32C6_LIVE_20MHZ</code> = 2.437 GHz, 20 MHz, 64 subcarriers).</td></tr>
+        <tr><td><code>BW</code></td><td>RF channel bandwidth in MHz. Sets bistatic path-length resolution (<code>c / BW</code>: ~15 m at 20 MHz, ~7.5 m at 40 MHz).</td></tr>
+        <tr><td><code>CPI</code></td><td>Total Coherent Processing Intervals processed on the currently selected TX link. Each CPI is a 64-packet sliding window updated every 16 packets.</td></tr>
+        <tr><td><code>STATUS</code></td><td><span class="tag-ok">CLEAR</span> (no target), <span class="tag-warn">OCCUPIED</span> (learned static background shift &gt; 3.5 dB — stationary person/furniture change), <span class="tag-red">CONFIRMED LOCK</span> (3-of-5 M-of-N moving track), or <span class="tag-warn">STANDBY</span> (&lt; 25 Hz link gated to avoid Doppler aliasing).</td></tr>
+        <tr><td><code>RF Lab Light</code> / <code>Ops Dark</code></td><td>1-click theme switcher persisted in browser <code>localStorage</code>. Immediately re-renders all charts, legends, and floorplan overlays.</td></tr>
+        <tr><td><code>Tabs</code></td><td>Switch between <strong>Live HUD</strong>, <strong>ISAC &rarr; WiSAC</strong> (architecture briefing, infographic, and interactive 5-Stage Live Signal-Path Trace with <code>TRACE</code> / <code>Auto-Trace Path</code>), <strong>Field Guide</strong>, and <strong>Credits &amp; Licenses</strong>.</td></tr>
+        <tr><td><code>HOLD / RESUME</code></td><td>Freezes or resumes all live plots and polling so you can inspect a Range-Doppler or CFR snapshot without losing it.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="floorplan">2. Panel 00 // Live Spatial Floorplan, Geofence &amp; 2D Channel Charting</h2>
+  <div class="card">
+    <p>Calibrated Room 1 metric floorplan using iPhone LiDAR measurements: <code>ESP32-C6 RX</code> at <code>(-1.02, 3.65) m</code>, <code>PI3-TX1</code> South at <code>(0.00, 0.00) m</code>, <code>POCO-F1</code> East at <code>(3.20, 3.65) m</code>, and <code>SAMSUNG-S22</code> Far North at <code>(0.00, 8.11) m</code>.</p>
+    <table>
+      <thead><tr><th>Control / Overlay</th><th>Action / Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>Bistatic RF Corridors</code></td><td>Color-coded Fresnel links between each TX node and the ESP32-C6 RX; glow intensifies with live motion score and renders the least-squares multistatic 2D velocity vector.</td></tr>
+        <tr><td><code>Geofence: ARMED / OFF</code></td><td>Toggles the Room 1 restricted-zone intrusion alarm. Triggers a visual alert and logs a geofence event when confirmed motion enters Room 1.</td></tr>
+        <tr><td><code>Pin Anchor: OFF / ON</code></td><td>Enables Tap-to-Anchor 2D Channel Charting mode. Tap any point inside Room 1 while standing there to capture a 3-second 192-dim multi-link <code>|H|</code> fingerprint at that exact metric coordinate.</td></tr>
+        <tr><td><code>Walk 60s</code></td><td>Captures a 60-second unlabeled free-walk CSI trajectory used for self-supervised temporal triplet + velocity-limit (<code>2.5 m/s</code>) physics regularization.</td></tr>
+        <tr><td><code>Train 2D</code></td><td>Trains <code>ChannelChartNet</code> on Apple Silicon MPS (<code>models/channel_chart.pt</code>) and plots the live device-free <code>(x, y)</code> position marker on the floorplan.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="fleet">3. TX Mesh Fleet Control (Zero-SSH &amp; UDP Auto-Discovery)</h2>
+  <div class="card">
+    <p>Orchestrates your 3-node transmitter mesh directly from the MacBook: <code>PI3-TX1</code> over passwordless SSH (<code>~/.ssh/id_ed25519</code>) and Android TX Beacon v2.2 nodes (<code>POCO-F1</code>, <code>SAMSUNG-S22</code>) over HTTP <code>:8081</code> with automatic UDP <code>:5501</code> IP discovery.</p>
+    <table>
+      <thead><tr><th>Control / Badge</th><th>Action / Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>TX RATE</code> dropdown</td><td>Selects the UDP probe rate (<code>50 Hz</code>, <code>60 Hz</code> default, <code>100 Hz</code>, or <code>200 Hz</code>) applied when clicking Start. <code>60 Hz</code> balances clean Doppler span with low Wi-Fi airtime contention.</td></tr>
+        <tr><td><code>▶ Start All TX</code> / <code>■ Stop All TX</code></td><td>Starts or stops probes across <code>PI3-TX1</code>, <code>POCO-F1</code>, and <code>SAMSUNG-S22</code> simultaneously.</td></tr>
+        <tr><td><code>⟳ Sync Fleet</code></td><td>Polls all 3 nodes immediately to refresh online status, IP, and active TX rate (also auto-refreshes every 10 s).</td></tr>
+        <tr><td><code>● TX ACTIVE</code></td><td><span class="tag-ok">Green</span>: Node is online and transmitting steady UDP probes (Android v2.2 runs as a persistent foreground service with wake/Wi-Fi locks).</td></tr>
+        <tr><td><code>● ONLINE / IDLE</code></td><td><span class="tag-warn">Amber</span>: Node is reachable, but transmission is stopped.</td></tr>
+        <tr><td><code>● OFFLINE</code></td><td><span class="tag-red">Red</span>: Node is unreachable on the local subnet.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="links">4. Active RF Links Bar</h2>
+  <div class="card">
+    <p>Every Wi-Fi transmitter heard by the ESP32-C6 on the locked 2.4 GHz channel is automatically demultiplexed by its <strong>source MAC address</strong> into an independent sensing link:</p>
+    <table>
+      <thead><tr><th>Chip Label</th><th>MAC Address</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>PI3-TX1</code></td><td><code>b8:27:eb:53:97:ac</code></td><td>Raspberry Pi 3B (South corridor, <code>3.79 m</code> to RX) running <code>tx_beacon.py</code> (~60 Hz).</td></tr>
+        <tr><td><code>POCO-F1</code></td><td><code>a4:50:46:1c:3f:29</code></td><td>Poco F1 Android TX Beacon v2.2 (East corridor, <code>4.22 m</code> to RX, ~60 Hz).</td></tr>
+        <tr><td><code>SAMSUNG-S22</code></td><td><code>7e:03:f9:c7:74:f0</code></td><td>Samsung S22 Android TX Beacon v2.2 (Far North corridor, <code>4.58 m</code> to RX, ~60 Hz).</td></tr>
+        <tr><td><code>HOMEAP-EXT / MAIN-ONT</code></td><td>Router / AP MACs</td><td>Home Wi-Fi router beacons (~10–17 Hz); automatically gated to <code>STANDBY</code> (&lt; 25 Hz) to prevent Doppler aliasing.</td></tr>
+        <tr><td><code>XX Hz</code> badge</td><td>Live packet rate</td><td>Measured slow-time CSI arrival rate for that link. Click any chip or floorplan pin to switch all DSP panels to that link instantly.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="kpis">5. Telemetry KPI Strip (6 Live Readout Cards)</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>KPI Card</th><th>Unit</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>Kalman Range Rate</code></td><td><code>m/s</code></td><td>Smoothed bistatic radial velocity from <code>KalmanPeak1D</code>. Positive = bistatic path lengthening; negative = approaching.</td></tr>
+        <tr><td><code>Raw CFAR Peak</code></td><td><code>m/s</code></td><td>Unfiltered sub-bin parabolic-refined velocity of the strongest CA-CFAR peak in the current CPI. Shows <code>--</code> when clear.</td></tr>
+        <tr><td><code>Dynamic Range</code></td><td><code>dB</code></td><td>Peak-to-floor dynamic range of the current Range-Doppler surface.</td></tr>
+        <tr><td><code>Peak SNR</code></td><td><code>dB</code></td><td>Ratio of the strongest detected peak's power to the CA-CFAR local background noise estimate.</td></tr>
+        <tr><td><code>CFAR Detections</code></td><td>count</td><td>Number of distinct local-maximum peaks that passed 2D CA-CFAR and the zero-Doppler notch in the latest CPI.</td></tr>
+        <tr><td><code>Room Activity</code></td><td>class / %</td><td>Live Fusion-Layer ML classification (8-CPI temporal stack <code>[current, mean_8, std_8]</code> running on Apple Silicon MPS) predicting <code>EMPTY</code>, <code>WALKING</code>, <code>SITTING_IDLE_SOFA</code>, <code>FOUR_ADULTS</code>, <code>DOG</code>, or <code>ROBOT_VACUUM_EMPTY_ROOM</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2 id="panels">6. Radar, CFR Lab &amp; Activity Panels</h2>
+  <div class="card">
+    <h3>01 // Bistatic Radar Scope</h3>
+    <p>Animated polar HUD showing concentric bistatic path-length rings (<code>10m / 20m / 30m / 45m</code>) around the ESP32-C6 receiver origin. When a 3-of-5 confirmed moving target is locked, a glowing green blip and label appear. <em>Note: Because the ESP32-C6 is 1-antenna (no Angle-of-Arrival), the blip's angle visually encodes velocity sign/magnitude rather than physical compass bearing.</em></p>
+
+    <h3>02 // Range-Doppler Matrix</h3>
+    <p>2D heatmap computed by <code>aerial_isac.sensing.rangedoppler.compute_rd</code> after per-packet L2 AGC normalization, exact-timestamp NUDFT, inter-packet phase stitching (<code>band_xcorr_common</code>), Gram-matrix rank-1 static clutter removal, and Hann windowing.</p>
+    <ul>
+      <li><strong>Horizontal axis (X):</strong> Bistatic path length <code>0 .. max_range_m</code> (metres).</li>
+      <li><strong>Vertical axis (Y):</strong> Range rate (<code>m/s</code>), with <code>0 m/s</code> (static clutter notch) on the dashed center line.</li>
+      <li><strong>Crosshair reticle:</strong> Marks the strongest sub-bin CA-CFAR target peak.</li>
+    </ul>
+
+    <h3>03 // Micro-Doppler Waterfall</h3>
+    <p>Scrolling history of the maximum Doppler power across range for the last 80 CPIs (newest column on the right). Walking, pets, or waving create bright streaks above or below the dashed <code>0 m/s</code> centerline.</p>
+
+    <h3>04 // Kalman Velocity Telemetry</h3>
+    <p>Time-series oscilloscope with numeric Y-axis ticks comparing <strong>amber dots</strong> (raw CA-CFAR velocity detections) against the glowing <strong>cyan line</strong> (<code>KalmanPeak1D</code> smoothed track).</p>
+
+    <h3>LAB // Multi-Link CFR Power vs. Subcarrier &amp; Time</h3>
+    <p>Dual RF-lab diagnostic charts showing raw per-subcarrier Channel Frequency Response power (<code>0..63</code>, dB) overlaid across all active TX links, alongside an 80-CPI rolling trace of average CFR power per link for multipath and human-body attenuation inspection.</p>
+
+    <h3>05 // Activity Timeline</h3>
+    <p>Scrolling chronological bar of fused multistatic motion intensity, static presence (<code>OCCUPIED</code>), and ML room-state classifications.</p>
+  </div>
+
+  <h2 id="console">7. Panel 06 // ML Recorder &amp; RF Event Stream</h2>
+  <div class="card">
+    <ul>
+      <li><strong>Fusion-Layer ML Recorder:</strong> Select or type an activity label (e.g., <code>EMPTY</code>, <code>WALKING</code>, <code>FOUR_ADULTS</code>, <code>DOG</code>), set duration, and record synchronized multi-link Range-Doppler frames to <code>data/recordings/</code> for zero-leakage temporal CNN training via <code>python -m wifi_isac.cli train-ml</code>.</li>
+      <li><span class="tag-ok">CONFIRMED LOCK</span> — Logged whenever 3 of the last 5 CPIs confirm a moving target, showing link name, velocity, path length, and SNR.</li>
+      <li><span class="tag-warn">OCCUPIED / GEOFENCE</span> — Logged on learned static-background presence shifts (&gt; 3.5 dB) or armed Room 1 geofence intrusions.</li>
+      <li><span class="tag-ok">FLEET / CHARTING</span> — Live confirmation of remote Start/Stop commands, UDP <code>:5501</code> node discoveries, anchor captures, and 2D model training.</li>
+    </ul>
+  </div>
+
+  <h2 id="credits">8. Credits, Original Authors &amp; Licenses</h2>
+  <div class="card">
+    <p>This local Wi-Fi ISAC Command Center runs on an <strong>Apple Silicon MacBook</strong> and an <strong>Espressif ESP32-C6</strong> (no NVIDIA GPU required). It builds upon the following open-source projects and original authors:</p>
+    <table>
+      <thead><tr><th>Component</th><th>Original Author / Owner</th><th>License</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>NVIDIA Aerial™ ISAC SDK</strong><br><a href="https://github.com/NVIDIA/aerial-isac-sdk" target="_blank">github.com/NVIDIA/aerial-isac-sdk</a></td>
+          <td>NVIDIA Corporation &amp; Affiliates (&copy; 2026)</td>
+          <td><code>Apache-2.0</code></td>
+          <td>Provides the pure-array Python DSP primitives in <code>aerial_isac.sensing</code> (phase stitching, Gram/SVD clutter removal, 2D Range-Doppler FFT, CA-CFAR, parabolic refinement, <code>KalmanPeak1D</code>) and NeuralMTI temporal-stack inspiration.</td>
+        </tr>
+        <tr>
+          <td><strong>Aerial ISAC SRS I/Q Dataset</strong><br><a href="https://huggingface.co/datasets/nvidia/aerial-isac-srs-iq" target="_blank">huggingface.co/datasets/nvidia/aerial-isac-srs-iq</a></td>
+          <td>NVIDIA Corporation (v1.1.0, 2026)</td>
+          <td><code>CC BY 4.0</code></td>
+          <td>Reference 5G NR bistatic/multistatic ISAC benchmark dataset &amp; methodology (Villa et al., <em>arXiv:2512.06493</em>).</td>
+        </tr>
+        <tr>
+          <td><strong>Espressif ESP-IDF &amp; esp-csi</strong><br><a href="https://github.com/espressif/esp-csi" target="_blank">github.com/espressif/esp-csi</a></td>
+          <td>Espressif Systems (Shanghai) Co., Ltd.</td>
+          <td><code>Apache-2.0</code></td>
+          <td>ESP32-C6 RISC-V SDK, Wi-Fi promiscuous CSI driver API, and USB-Serial/JTAG transport.</td>
+        </tr>
+        <tr>
+          <td><strong>ORAN-ISAC-Sensing-Via-NVIDIA-GPU</strong><br><a href="https://github.com/RamyRedaM/ORAN-ISAC-Sensing-Via-NVIDIA-GPU" target="_blank">github.com/RamyRedaM/ORAN-ISAC-Sensing-Via-NVIDIA-GPU</a></td>
+          <td>RamyRedaM</td>
+          <td><code>Apache-2.0</code></td>
+          <td>Inspired M-of-N track confirmation, learned static clutter map, micro-Doppler descriptors, and multistatic 2D velocity solver.</td>
+        </tr>
+        <tr>
+          <td><strong>Wi-Fi Positioning &amp; Channel Charting</strong><br><a href="https://github.com/IIP-Group/wifi-pos-cc-app" target="_blank">github.com/IIP-Group/wifi-pos-cc-app</a></td>
+          <td>ETH Z&uuml;rich IIP-Group (<em>arXiv:2612.03925</em>)</td>
+          <td><code>Open Source</code></td>
+          <td>Inspiration for device-free 2D Channel Charting with multi-link L2-normalized CSI fingerprints and temporal triplet + velocity-limit losses.</td>
+        </tr>
+        <tr>
+          <td><strong>NumPy, SciPy, PyTorch, Matplotlib, pyserial</strong></td>
+          <td>Open-Source Contributors</td>
+          <td><code>BSD-3-Clause</code> / <code>MIT</code> / <code>PSF</code></td>
+          <td>Scientific computing, Apple Silicon MPS deep learning, serial ingestion, and testing runtime on macOS.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+</body>
+</html>

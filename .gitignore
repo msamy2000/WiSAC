@@ -1,0 +1,28 @@
+# Python virtual environments & caches
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local simulation, recordings, trained models & capture outputs
+out/
+data/
+models/
+*.trace
+*.csi
+*.csv
+
+# ESP-IDF build artifacts
+esp32c6_csi_rx/build/
+esp32c6_csi_rx/sdkconfig
+esp32c6_csi_rx/sdkconfig.old
+esp32c6_csi_rx/dependencies.lock
+
+# Upstream NVIDIA repo (install via pip or add as a git submodule instead of vendoring)
+aerial-isac-sdk/
+
+# macOS & secrets
+.DS_Store
+.env*
+*.jks
+*.keystore

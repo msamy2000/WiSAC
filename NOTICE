@@ -1,0 +1,49 @@
+WiSAC — Local Wi-Fi ISAC Command Center (Apple Silicon + ESP32-C6)
+Copyright (c) 2026 WiSAC Contributors
+
+This product is an independent community adaptation that adopts signal-processing
+algorithms from the NVIDIA Aerial(TM) ISAC SDK (originally developed for 5G NR
+and NVIDIA GPUs) and adapts them to run on Apple Silicon (macOS) with 2.4 GHz
+Wi-Fi Channel State Information (CSI) captured via Espressif ESP32-C6 hardware.
+
+This project is NOT affiliated with, endorsed by, or sponsored by NVIDIA
+Corporation or Espressif Systems.
+
+================================================================================
+UPSTREAM ATTRIBUTION NOTICES (Apache License 2.0 / CC BY 4.0)
+================================================================================
+
+1. NVIDIA Aerial(TM) ISAC SDK
+   Repository: https://github.com/NVIDIA/aerial-isac-sdk
+   Copyright (c) 2026 NVIDIA CORPORATION & AFFILIATES. All rights reserved.
+   Licensed under the Apache License, Version 2.0.
+   Used unmodified as a Python dependency (`aerial_isac.sensing`).
+
+2. NVIDIA Aerial ISAC SRS I/Q Dataset (Reference & Methodology)
+   Repository: https://huggingface.co/datasets/nvidia/aerial-isac-srs-iq
+   Copyright (c) 2026 NVIDIA Corporation.
+   Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0).
+   Reference: D. Villa, M. Belgiovine, N. Hedberg, M. Polese, C. Dick, and
+   T. Melodia, "Programmable GPU-Accelerated dApps for Real-Time Edge Inference
+   and ISAC on NVIDIA Aerial Testbed," arXiv:2512.06493 [cs.NI], 2026.
+
+3. Espressif ESP-IDF & esp-csi
+   Repositories: https://github.com/espressif/esp-idf
+                 https://github.com/espressif/esp-csi
+   Copyright (c) Espressif Systems (Shanghai) Co., Ltd.
+   Licensed under the Apache License, Version 2.0.
+
+4. ORAN-ISAC-Sensing-Via-NVIDIA-GPU (Algorithmic Inspiration)
+   Repository: https://github.com/RamyRedaM/ORAN-ISAC-Sensing-Via-NVIDIA-GPU
+   Licensed under the Apache License, Version 2.0.
+   Inspired WiSAC's M-of-N track confirmation, learned static clutter map,
+   micro-Doppler spectral feature descriptors, and multistatic 2D velocity solver.
+
+5. Wi-Fi-Based Positioning: A Channel Charting App (Academic Reference)
+   Repository: https://github.com/IIP-Group/wifi-pos-cc-app
+   Paper: F. Zumegen, F. O. Özdemir, O. Tirkkonen, and C. Studer,
+   "Wi-Fi-Based Positioning: A Channel Charting App," Asilomar Conference on
+   Signals, Systems, and Computers, 2026 (arXiv:2612.03925).
+   Inspired WiSAC's global L2-normalized multi-link |H| CSI fingerprint,
+   temporal triplet loss, and velocity-limit loss adapted for device-free 2D
+   floorplan Channel Charting in `wifi_isac/charting.py`.
